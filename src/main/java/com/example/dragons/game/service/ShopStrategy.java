@@ -22,14 +22,18 @@ public class ShopStrategy {
     private final MugloarDragonsClient dragonsClient;
 
     public void assignArtifacts(Game game, List<Mission> missions) {
-        if (game.getGold().compareTo(MIN_GOLD_TO_BUY) <= 0) {
+        if (game.getGold().compareTo(MIN_GOLD_TO_BUY) < 0) {
             return;
         }
 
         List<Artifact> available = Arrays.stream(dragonsClient.getAvailableArtifacts(game.getId()))
                 .map(Artifact::new)
-                .filter(a -> a.getCost().compareTo(game.getGold()) <= 0)
+                .filter(a -> a.getCost().compareTo(game.getGold()) < 0)
                 .toList();
+
+        if (available.isEmpty()) {
+            return;
+        }
 
         for (var mission : missions) {
             if (mission.getExpiresIn() < 2) {
@@ -50,7 +54,7 @@ public class ShopStrategy {
                 continue;
             }
 
-            if (risk  < 2.0f) {
+            if (risk < 2.0f) {
                 List<Artifact> profitable = matching.stream()
                         .filter(a -> mission.getReward().compareTo(a.getCost()) >= 0)
                         .collect(Collectors.toList());

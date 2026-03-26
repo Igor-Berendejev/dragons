@@ -34,8 +34,6 @@ public class Mission {
     @Getter
     private List<Artifact> requiredArtifacts = new ArrayList<>();
 
-    private String p;
-
 
     public Mission(MessageDto messageDto) {
         this.id = messageDto.adId();
@@ -43,11 +41,12 @@ public class Mission {
         this.expiresIn = messageDto.expiresIn();
         this.message = messageDto.message().toLowerCase();
         this.type = assignType();
-
-        this.p = messageDto.probability();
     }
 
     public float getScore() {
+        if (riskLevel == 0.0f) {
+            throw new IllegalStateException("Risk level not defined for score calculation");
+        }
         float score = (reward.floatValue() / riskLevel) - urgencyCoeficiente() + costCoeficiente();
         if (riskLevel > 2.9f && requiredArtifacts.isEmpty()) {
             score -= 10;

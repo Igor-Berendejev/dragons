@@ -10,6 +10,8 @@ import com.example.dragons.game.service.ShopStrategy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import java.util.Comparator;
@@ -25,6 +27,8 @@ public class GameRunner implements CommandLineRunner {
     private final MissionService missionService;
     private final ShopStrategy shopStrategy;
     private final ShopService shopService;
+
+    private final ApplicationContext applicationContext;
 
     @Override
     public void run(String... args) throws Exception {
@@ -47,12 +51,17 @@ public class GameRunner implements CommandLineRunner {
             }
         }
         log.info("Game completed with score: {}", game.getScore());
-        System.exit(0);
+
+        shutDown();
     }
 
     private Optional<Mission> getNextMission(Game game) {
         List<Mission> missions = missionScorer.getMissionsToComplete(game);
         shopStrategy.assignArtifacts(game, missions);
         return missions.stream().max(Comparator.comparing(Mission::getScore));
+    }
+
+    private void shutDown() {
+        SpringApplication.exit(applicationContext, () -> 0);
     }
 }

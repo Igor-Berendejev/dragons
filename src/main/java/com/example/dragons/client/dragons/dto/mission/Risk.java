@@ -1,7 +1,9 @@
 package com.example.dragons.client.dragons.dto.mission;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+@Getter
 @RequiredArgsConstructor
 public enum Risk {
     PIECE_OF_CAKE("Piece of cake", 1),
